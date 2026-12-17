@@ -1,0 +1,9 @@
+.git
+.next
+.vercel
+node_modules
+.env*
+!.env.example
+reference/extracted
+reference/*.pdf
+*.tsbuildinfo
