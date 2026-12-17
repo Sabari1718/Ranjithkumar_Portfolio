@@ -1,0 +1,5 @@
+CREATE TABLE "MediaFile" (
+ "assetId" TEXT PRIMARY KEY REFERENCES "MediaAsset"("id") ON DELETE CASCADE,
+ "bytes" BYTEA NOT NULL
+);
+

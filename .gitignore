@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# portfolio source extraction (regenerate with `npm run assets:extract`)
+/reference/extracted/
+/reference/*.pdf
+!.env.example

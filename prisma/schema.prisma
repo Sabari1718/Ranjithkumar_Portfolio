@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  sessions     Session[]
+  createdAt    DateTime @default(now())
+}
+
+model Session {
+  digest    String @id
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model LoginWindow {
+  key String @id
+  attempts Int @default(0)
+  expiresAt DateTime
+}
+
+/// One record of the portfolio: a project, a job, the contact section… `draft` is what the
+/// admin edits; `published` is what visitors see (null until it is published).
+model ContentEntry {
+  id           String    @id @default(cuid())
+  module       String
+  key          String
+  draft        Json
+  published    Json?
+  displayOrder Int       @default(0)
+  /// Kept, but not shown to visitors.
+  hidden       Boolean   @default(false)
+  /// Set when it is in the trash.
+  deletedAt    DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([module, key])
+  @@index([module, displayOrder])
+}
+
+model MediaAsset {
+  id        String     @id @default(cuid())
+  publicId  String     @unique
+  url       String
+  name      String
+  mime      String
+  size      Int
+  width     Int?
+  height    Int?
+  /// Tiny blurred placeholder (data URL).
+  blur      String?
+  alt       String     @default("")
+  createdAt DateTime   @default(now())
+  file      MediaFile?
+}
+
+/// The bytes of an uploaded file, when files are stored in the database.
+model MediaFile {
+  assetId String     @id
+  asset   MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  bytes   Bytes
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  subject   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
